@@ -1,0 +1,6 @@
+{
+  "android": {
+    "appium:settings[waitForIdleTimeout]": 100
+  },
+  "ios": {}
+}

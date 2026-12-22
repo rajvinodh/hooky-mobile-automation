@@ -1,0 +1,11 @@
+{
+  "android": {
+    "appium:newCommandTimeout": 60,
+    "appium:appPackage": "ai.hooky.app",
+    "appium:appActivity": "com.vscoder.vscoder_mobile.MainActivity"
+  },
+  "ios": {
+    "appium:newCommandTimeout": 60,
+    "appium:bundleId": "REPLACE_WITH_HOOKY_BUNDLE_ID"
+  }
+}

@@ -1,0 +1,63 @@
+name: Appium Tests
+
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: Target platform
+        required: true
+        default: android
+        type: choice
+        options:
+          - android
+          - ios
+      devMode:
+        description: Skip app install (device already has app)
+        required: false
+        default: 'true'
+        type: choice
+        options:
+          - 'true'
+          - 'false'
+      appPath:
+        description: Path to the APK/IPA on the runner (required when devMode is false)
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+# The runner's device can only run one suite at a time.
+concurrency:
+  group: appium-tests
+
+jobs:
+  test:
+    runs-on: self-hosted
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Run tests
+        env:
+          PLATFORM: ${{ inputs.platform }}
+          DEV_MODE: ${{ inputs.devMode }}
+          APP_PATH: ${{ inputs.appPath }}
+          HOOKY_EMAIL: ${{ secrets.HOOKY_EMAIL }}
+          HOOKY_PASSWORD: ${{ secrets.HOOKY_PASSWORD }}
+        run: |
+          mvn test \
+            -Dplatform="$PLATFORM" \
+            -DdevMode="$DEV_MODE" \
+            -DappPath="$APP_PATH" \
+            -Dhooky.email="$HOOKY_EMAIL" \
+            -Dhooky.password="$HOOKY_PASSWORD"
+
+      - name: Upload Allure results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-results-${{ inputs.platform }}
+          path: allure-results/
+          retention-days: 7
